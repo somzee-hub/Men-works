@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="mw_style">
+        <style>
+            .mw { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: #222; }
+            .mw h2 { font-size: 17pt; color: #1A2A4C; margin: 0 0 4px 0; }
+            .mw h3 { font-size: 12.5pt; color: #1A2A4C; margin: 16px 0 6px 0; }
+            .mw table.t { width: 100%; border-collapse: collapse; margin-top: 6px; }
+            .mw table.t th { text-align: left; font-weight: bold; border-bottom: 1px solid #1A2A4C; padding: 4px 6px; background: none; }
+            .mw table.t td { border-bottom: 1px solid #ddd; padding: 4px 6px; vertical-align: top; }
+            .mw .r { text-align: right; }
+            .mw .muted { color: #666; }
+            .mw .tot td { border-top: 1px solid #1A2A4C; font-weight: bold; }
+            .mw .kv td { padding: 2px 8px 2px 0; border: none; }
+            .mw .sign { margin-top: 48px; width: 100%; }
+            .mw .sign td { width: 33%; padding-top: 30px; border-top: 1px solid #999; text-align: center; }
+            .mw .foot { margin-top: 24px; font-size: 8.5pt; color: #777; border-top: 1px solid #eee; padding-top: 4px; }
+            .mw .pass { color: #2e7d32; font-weight: bold; }
+            .mw .fail { color: #c62828; font-weight: bold; }
+        </style>
+    </template>
+
+    <template id="mw_foot">
+        <div class="foot">
+            <img t-att-src="env['mw.dashboard']._ochre_logo_uri()" style="height:14px; vertical-align: middle;" alt="Ochre"/>
+            Implemented by Ochre | ochre.digital
+        </div>
+    </template>
+
+    <!-- 1. Techno-commercial offer -->
+    <template id="report_offer">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-call="ochre_menatwork.mw_style"/>
+                    <div class="page mw">
+                        <h2>Techno-commercial offer <t t-out="o.name"/> R<t t-out="o.mw_revision"/></h2>
+                        <table class="kv">
+                            <tr><td class="muted">To</td><td><t t-out="o.partner_id.name"/>, <t t-out="o.partner_id.city or ''"/></td></tr>
+                            <tr><td class="muted">Project</td><td><t t-out="o.opportunity_id.name or o.origin or ''"/></td></tr>
+                            <tr><td class="muted">Site</td><td><t t-out="o.mw_site_city or ''"/></td></tr>
+                            <tr><td class="muted">Consultant</td><td><t t-out="o.mw_consultant_id.name or ''"/></td></tr>
+                            <tr><td class="muted">Scope</td><td><t t-out="', '.join(o.mw_service_ids.mapped('name'))"/></td></tr>
+                            <tr><td class="muted">Date</td><td><span t-field="o.date_order" t-options="{'widget': 'date'}"/>, valid <t t-out="o.mw_validity_days"/> days</td></tr>
+                        </table>
+                        <h3>Bill of quantities</h3>
+                        <table class="t">
+                            <thead><tr><th>#</th><th>Item</th><th class="r">Qty</th><th>Unit</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
+                            <tbody>
+                                <t t-set="i" t-value="0"/>
+                                <t t-foreach="o.order_line.filtered(lambda l: not l.display_type)" t-as="l">
+                                    <t t-set="i" t-value="i + 1"/>
+                                    <tr>
+                                        <td><t t-out="i"/></td>
+                                        <td><t t-out="l.product_id.name or l.name"/><div class="muted" t-if="l.mw_service_id"><t t-out="l.mw_service_id.name"/></div></td>
+                                        <td class="r"><t t-out="'{:,.0f}'.format(l.product_uom_qty)"/></td>
+                                        <td><t t-out="l.product_uom_id.name"/></td>
+                                        <td class="r"><span t-field="l.price_unit"/></td>
+                                        <td class="r"><span t-field="l.price_subtotal"/></td>
+                                    </tr>
+                                </t>
+                                <tr class="tot"><td colspan="5">Total before GST</td><td class="r"><span t-field="o.amount_untaxed"/></td></tr>
+                                <tr><td colspan="5">GST</td><td class="r"><span t-field="o.amount_tax"/></td></tr>
+                                <tr class="tot"><td colspan="5">Total with GST</td><td class="r"><span t-field="o.amount_total"/></td></tr>
+                            </tbody>
+                        </table>
+                        <h3>Commercial terms</h3>
+                        <p style="white-space: pre-line"><t t-out="o.mw_payment_terms_text or ''"/></p>
+                        <h3>Technical notes</h3>
+                        <p>Makes as per the approved vendor list of the consultant. Shop drawings and material submittals within 15 days of the work order.
+                            Testing and commissioning as per IS and NBC 2016, witnessed by the client or PMC. Defect liability 12 months from handover.</p>
+                        <table class="sign"><tr><td>For <t t-out="o.company_id.name"/></td><td></td><td>Accepted by client</td></tr></table>
+                        <t t-call="ochre_menatwork.mw_foot"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- 2. RA bill abstract -->
+    <template id="report_ra_bill">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-call="ochre_menatwork.mw_style"/>
+                    <div class="page mw">
+                        <h2>Running account bill <t t-out="o.name"/></h2>
+                        <table class="kv">
+                            <tr><td class="muted">Client</td><td><t t-out="o.partner_id.name"/></td></tr>
+                            <tr><td class="muted">Project</td><td><t t-out="o.project_id.title"/>, <t t-out="o.project_id.site_city or ''"/></td></tr>
+                            <tr><td class="muted">Work order</td><td><t t-out="o.project_id.wo_number or ''"/></td></tr>
+                            <tr><td class="muted">Measured up to</td><td><span t-field="o.period_to"/></td></tr>
+                            <tr><td class="muted">Status</td><td><span t-field="o.state"/></td></tr>
+                        </table>
+                        <h3>Measurement abstract</h3>
+                        <table class="t">
+                            <thead><tr><th>BOQ item</th><th class="r">BOQ qty</th><th class="r">Previous</th><th class="r">This bill</th><th class="r">Cumulative</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="o.line_ids.filtered(lambda l: l.this_qty)" t-as="l">
+                                    <tr>
+                                        <td><t t-out="l.boq_line_id.name"/></td>
+                                        <td class="r"><t t-out="('{:,.2f}'.format(l.boq_qty)).rstrip('0').rstrip('.')"/></td>
+                                        <td class="r"><t t-out="('{:,.2f}'.format(l.prev_qty)).rstrip('0').rstrip('.')"/></td>
+                                        <td class="r"><t t-out="('{:,.2f}'.format(l.this_qty)).rstrip('0').rstrip('.')"/></td>
+                                        <td class="r"><t t-out="('{:,.2f}'.format(l.prev_qty + l.this_qty)).rstrip('0').rstrip('.')"/></td>
+                                        <td class="r"><t t-out="'{:,.2f}'.format(l.rate)"/></td>
+                                        <td class="r"><t t-out="'{:,.2f}'.format(l.this_qty * l.rate)"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <table class="t" style="width: 55%; margin-left: 45%;">
+                            <tr><td>Work done this bill</td><td class="r"><span t-field="o.gross_amount"/></td></tr>
+                            <tr t-if="o.client_cut"><td>Less: not certified by client</td><td class="r"><span t-field="o.client_cut"/></td></tr>
+                            <tr><td>Add: GST 18%</td><td class="r"><span t-field="o.gst_amount"/></td></tr>
+                            <tr><td>Less: retention <t t-out="o.project_id.retention_pct"/>%</td><td class="r"><span t-field="o.retention_amount"/></td></tr>
+                            <tr><td>Less: TDS <t t-out="o.project_id.tds_pct"/>%</td><td class="r"><span t-field="o.tds_amount"/></td></tr>
+                            <tr><td>Less: mobilisation advance recovery</td><td class="r"><span t-field="o.advance_recovery"/></td></tr>
+                            <tr class="tot"><td>Net payable</td><td class="r"><span t-field="o.net_payable"/></td></tr>
+                        </table>
+                        <table class="sign"><tr><td>Prepared: <t t-out="o.prepared_by.name or ''"/></td><td>Checked: <t t-out="o.checked_by.name or ''"/></td><td>Certified by client / PMC</td></tr></table>
+                        <t t-call="ochre_menatwork.mw_foot"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- 3. Test certificate -->
+    <template id="report_test_cert">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-call="ochre_menatwork.mw_style"/>
+                    <div class="page mw">
+                        <h2>Testing and commissioning certificate</h2>
+                        <table class="kv">
+                            <tr><td class="muted">Project</td><td><t t-out="o.name"/> <t t-out="o.title"/></td></tr>
+                            <tr><td class="muted">Client</td><td><t t-out="o.partner_id.name"/></td></tr>
+                            <tr><td class="muted">Consultant</td><td><t t-out="o.consultant_id.name or ''"/></td></tr>
+                        </table>
+                        <table class="t">
+                            <thead><tr><th>Service</th><th>Test</th><th>Location</th><th class="r">Limit</th><th class="r">Reading</th><th>Result</th><th>Date</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="o.testing_line_ids" t-as="c">
+                                    <tr>
+                                        <td><t t-out="c.service_id.code or ''"/></td>
+                                        <td><t t-out="c.name"/></td>
+                                        <td><t t-out="c.location or ''"/></td>
+                                        <td class="r"><t t-out="c.limit if c.test_type not in (False, 'none') else ''"/></td>
+                                        <td class="r"><t t-out="c.reading if c.tested else ''"/></td>
+                                        <td><span t-attf-class="#{c.result}"><span t-field="c.result"/></span></td>
+                                        <td><span t-field="c.done_on"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <p class="muted">Earth resistance per IS 3043, insulation resistance per IS 732, hydro tests at 1.5 times working pressure held for two hours.</p>
+                        <table class="sign"><tr><td>Site engineer: <t t-out="o.site_engineer_id.name or ''"/></td><td>Project manager: <t t-out="o.project_manager_id.name or ''"/></td><td>Witnessed by client / PMC</td></tr></table>
+                        <t t-call="ochre_menatwork.mw_foot"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- 4. Handover certificate -->
+    <template id="report_handover">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-call="ochre_menatwork.mw_style"/>
+                    <div class="page mw">
+                        <h2>Completion and handover certificate</h2>
+                        <p>This records that the MEP works for <b><t t-out="o.title"/></b> at <t t-out="o.site_city or ''"/>, under work order
+                            <t t-out="o.wo_number or ''"/>, have been completed, tested and handed over to <t t-out="o.partner_id.name"/>.</p>
+                        <table class="kv">
+                            <tr><td class="muted">Scope</td><td><t t-out="', '.join(o.service_ids.mapped('name'))"/></td></tr>
+                            <tr><td class="muted">Completion certificate</td><td><t t-out="o.completion_cert_no or 'to be issued'"/> <span t-field="o.completion_cert_date"/></td></tr>
+                            <tr t-if="o.needs_fire_noc"><td class="muted">Fire NOC</td><td><t t-out="o.fire_noc_no or 'pending'"/> <span t-field="o.fire_noc_date"/></td></tr>
+                            <tr t-if="o.needs_ceig"><td class="muted">CEIG approval</td><td><t t-out="o.ceig_no or 'pending'"/> <span t-field="o.ceig_date"/></td></tr>
+                            <tr><td class="muted">Defect liability</td><td><t t-out="o.dlp_months"/> months, ends <span t-field="o.dlp_end"/></td></tr>
+                        </table>
+                        <h3>Documents and items handed over</h3>
+                        <table class="t">
+                            <tbody>
+                                <tr><td>As-built drawings</td><td><t t-out="'Yes' if o.as_built_submitted else 'Pending'"/></td></tr>
+                                <tr><td>O&amp;M manuals and warranty cards</td><td><t t-out="'Yes' if o.om_manual_submitted else 'Pending'"/></td></tr>
+                                <t t-foreach="o.handover_line_ids" t-as="c">
+                                    <tr><td><t t-out="c.name"/></td><td><t t-out="'Yes' if c.done else 'Pending'"/></td></tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <h3 t-if="o.asset_ids">Equipment register (<t t-out="len(o.asset_ids)"/> items)</h3>
+                        <table class="t" t-if="o.asset_ids">
+                            <thead><tr><th>Tag</th><th>Equipment</th><th>Warranty till</th><th>Next service</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="o.asset_ids[:40]" t-as="a">
+                                    <tr><td><t t-out="a.tag or ''"/></td><td><t t-out="a.name"/></td><td><span t-field="a.warranty_end"/></td><td><span t-field="a.next_service_due"/></td></tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <table class="sign"><tr><td>For <t t-out="o.company_id.name"/></td><td>Consultant / PMC</td><td>For <t t-out="o.partner_id.name"/></td></tr></table>
+                        <t t-call="ochre_menatwork.mw_foot"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- 5. Site readiness letter -->
+    <template id="report_readiness">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-call="ochre_menatwork.mw_style"/>
+                    <div class="page mw">
+                        <p>Date: <t t-out="context_timestamp(datetime.datetime.now()).strftime('%d %b %Y')"/></p>
+                        <p>To<br/><t t-out="o.partner_id.name"/><br/><t t-out="o.partner_id.city or ''"/></p>
+                        <p><b>Subject: Site fronts not available, <t t-out="o.title"/>, work order <t t-out="o.wo_number or ''"/></b></p>
+                        <p>Dear Sir / Madam,</p>
+                        <p>We are ready to proceed with the MEP works. The following fronts and items are still pending at site and are holding our teams.
+                            We request you to arrange them so that the agreed completion date can be kept.</p>
+                        <table class="t">
+                            <thead><tr><th>Pending item</th><th>Responsibility</th><th>Since</th><th class="r">Days</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="o.hindrance_ids.filtered(lambda h: h.state == 'open')" t-as="h">
+                                    <tr><td><t t-out="h.name"/></td><td><span t-field="h.responsible"/></td><td><span t-field="h.raised_on"/></td><td class="r"><t t-out="h.days_open"/></td></tr>
+                                </t>
+                                <t t-foreach="o.readiness_line_ids.filtered(lambda c: not c.done)" t-as="c">
+                                    <tr><td><t t-out="c.name"/></td><td>Client / civil</td><td></td><td></td></tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <p t-if="sum(o.hindrance_ids.filtered(lambda h: h.state == 'open').mapped('wasted_cost'))">
+                            Idle manpower and wasted visits so far have cost us
+                            <t t-out="'{:,.0f}'.format(sum(o.hindrance_ids.filtered(lambda h: h.state == 'open').mapped('wasted_cost')))"/> rupees,
+                            which we reserve the right to claim. The completion date will move by the period of hindrance.</p>
+                        <p>Yours faithfully,<br/>For <t t-out="o.company_id.name"/><br/><br/><t t-out="o.project_manager_id.name or ''"/><br/>Project Manager</p>
+                        <t t-call="ochre_menatwork.mw_foot"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- 6. Service report -->
+    <template id="report_service">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-call="ochre_menatwork.mw_style"/>
+                    <div class="page mw">
+                        <h2>Service report <t t-out="o.name"/></h2>
+                        <table class="kv">
+                            <tr><td class="muted">Client</td><td><t t-out="o.partner_id.name"/></td></tr>
+                            <tr><td class="muted">Equipment</td><td><t t-out="o.asset_id.name or ''"/> <t t-out="o.asset_id.tag or ''"/></td></tr>
+                            <tr><td class="muted">Location</td><td><t t-out="o.asset_id.location or ''"/></td></tr>
+                            <tr><td class="muted">Type</td><td><span t-field="o.kind"/>, <span t-field="o.coverage"/></td></tr>
+                            <tr><td class="muted">Reported</td><td><span t-field="o.opened_at"/></td></tr>
+                            <tr><td class="muted">Resolved</td><td><span t-field="o.resolved_at"/></td></tr>
+                            <tr><td class="muted">Engineer</td><td><t t-out="o.user_id.name or ''"/> <t t-out="o.technician_id.name or ''"/></td></tr>
+                        </table>
+                        <h3>Complaint</h3><p><t t-out="o.subject"/>. <t t-out="o.description or ''"/></p>
+                        <h3>Root cause</h3><p><t t-out="o.root_cause or ''"/></p>
+                        <h3>Work done</h3><p><t t-out="o.resolution or ''"/></p>
+                        <table class="sign"><tr><td>Service engineer</td><td></td><td>Client signature and seal</td></tr></table>
+                        <t t-call="ochre_menatwork.mw_foot"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mw_demo_wizard" model="ir.ui.view">
+        <field name="name">mw.demo.wizard.form</field>
+        <field name="model">mw.demo.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Demo Data" create="0">
+                <header>
+                    <button name="action_load" type="object" string="Load demo data" class="oe_highlight" invisible="demo_loaded"
+                            confirm="Load the Men At Work demo year: projects, bills, purchase, service and AMC. Takes under a minute. Continue?"/>
+                    <button name="action_reload" type="object" string="Reload (dated from today)" class="oe_highlight" invisible="not demo_loaded"
+                            confirm="Remove every demo record and load the scenario again, dated from today. Continue?"/>
+                    <button name="action_unload" type="object" string="Remove demo data" invisible="not demo_loaded"
+                            confirm="Delete every record the demo created. Users, products, settings and templates stay. Continue?"/>
+                </header>
+                <sheet>
+                    <div class="d-flex align-items-start gap-3">
+                        <img src="/ochre_menatwork/static/src/img/doozie-waving.png" alt="Doozie" style="height:120px"/>
+                        <div>
+                            <h2>Demo data</h2>
+                            <p>Status: <field name="demo_loaded" readonly="1" class="d-inline"/> loaded, <field name="record_count" class="d-inline"/> records tracked.</p>
+                            <p class="text-muted">Reload on the evening before or the morning of the client demo, so dates and ageing read true.</p>
+                        </div>
+                    </div>
+                    <group string="What Remove deletes and what stays">
+                        <div colspan="2">
+                            <p>Deleted: demo clients and vendors, enquiries, quotations, projects with BOQ, drawings, materials, checklists,
+                                site logs, hindrances, expenses, bank guarantees, RA bills, invoices, receipts, purchase orders and receipts,
+                                installed assets, service tickets and AMCs.</p>
+                            <p>Stays: users and employees, company details, products, services and budget rates, checklist templates, settings.</p>
+                        </div>
+                    </group>
+                    <group string="Waiting for the presenter" invisible="not demo_loaded">
+                        <field name="waiting" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_mw_demo_wizard" model="ir.actions.act_window">
+        <field name="name">Demo Data</field>
+        <field name="res_model">mw.demo.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

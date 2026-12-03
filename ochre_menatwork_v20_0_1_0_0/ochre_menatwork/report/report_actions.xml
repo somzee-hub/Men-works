@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_offer" model="ir.actions.report">
+        <field name="name">Techno-commercial offer</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ochre_menatwork.report_offer</field>
+        <field name="print_report_name">'Offer - %s R%s' % (object.name, object.mw_revision)</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_ra_bill" model="ir.actions.report">
+        <field name="name">RA bill abstract</field>
+        <field name="model">mw.ra.bill</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ochre_menatwork.report_ra_bill</field>
+        <field name="print_report_name">'RA abstract - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_mw_ra_bill"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_test_cert" model="ir.actions.report">
+        <field name="name">Test and commissioning certificate</field>
+        <field name="model">mw.project</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ochre_menatwork.report_test_cert</field>
+        <field name="print_report_name">'Test certificate - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_mw_project"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_handover" model="ir.actions.report">
+        <field name="name">Completion and handover certificate</field>
+        <field name="model">mw.project</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ochre_menatwork.report_handover</field>
+        <field name="print_report_name">'Handover - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_mw_project"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_readiness" model="ir.actions.report">
+        <field name="name">Site readiness and hindrance letter</field>
+        <field name="model">mw.project</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ochre_menatwork.report_readiness</field>
+        <field name="print_report_name">'Site readiness - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_mw_project"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_service" model="ir.actions.report">
+        <field name="name">Service report</field>
+        <field name="model">mw.ticket</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ochre_menatwork.report_service</field>
+        <field name="print_report_name">'Service report - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_mw_ticket"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

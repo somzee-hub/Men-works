@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="track_page" name="MEP project tracking">
+        <html>
+            <head>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title>Project status</title>
+                <style>
+                    body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #F4F6F8; color: #222; }
+                    .wrap { max-width: 760px; margin: 0 auto; padding: 18px; }
+                    .card { background: #fff; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+                    h1 { font-size: 20px; color: #1A2A4C; margin: 4px 0; }
+                    h2 { font-size: 15px; color: #1A2A4C; margin: 0 0 8px 0; }
+                    .muted { color: #666; font-size: 13px; }
+                    .steps { display: flex; flex-wrap: wrap; gap: 6px; }
+                    .step { font-size: 12px; padding: 5px 9px; border-radius: 14px; background: #eceff3; color: #555; }
+                    .step.done { background: #DCE4DC; color: #2f4a1f; }
+                    .step.now { background: #1A2A4C; color: #fff; font-weight: bold; }
+                    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+                    td { border-bottom: 1px solid #eee; padding: 6px 4px; }
+                    .bar { height: 8px; background: #eceff3; border-radius: 4px; overflow: hidden; }
+                    .bar span { display: block; height: 8px; background: #A0C26F; }
+                    .foot { text-align: center; font-size: 11px; color: #888; margin-top: 10px; }
+                </style>
+            </head>
+            <body>
+                <div class="wrap">
+                    <div class="card">
+                        <div class="muted"><t t-out="p.company_id.name"/></div>
+                        <h1><t t-out="p.title"/></h1>
+                        <div class="muted"><t t-out="p.name"/> | <t t-out="p.partner_id.name"/> | <t t-out="p.site_city or ''"/></div>
+                    </div>
+                    <div class="card">
+                        <h2>Where the project is</h2>
+                        <div class="steps">
+                            <t t-foreach="steps" t-as="s"><span t-attf-class="step #{s['state']}"><t t-out="s['label']"/></span></t>
+                        </div>
+                        <p class="muted" style="margin-top:10px">Work certified so far</p>
+                        <div class="bar"><span t-attf-style="width: #{min(100, int(p.progress_pct))}%"/></div>
+                        <div class="muted"><t t-out="'%.0f' % p.progress_pct"/>% of contract value</div>
+                        <p class="muted" t-if="p.planned_end">Planned completion <t t-out="p.planned_end.strftime('%d %b %Y')"/></p>
+                    </div>
+                    <div class="card" t-if="hindrances">
+                        <h2>Needed from your side</h2>
+                        <table>
+                            <t t-foreach="hindrances" t-as="h"><tr><td><t t-out="h.name"/></td><td class="muted"><t t-out="h.days_open"/> days</td></tr></t>
+                        </table>
+                    </div>
+                    <div class="card" t-if="drawings">
+                        <h2>Drawings waiting for approval</h2>
+                        <table>
+                            <t t-foreach="drawings" t-as="d"><tr><td><t t-out="d.name"/> R<t t-out="d.revision"/></td><td class="muted"><t t-out="d.days_with_consultant"/> days</td></tr></t>
+                        </table>
+                    </div>
+                    <div class="card" t-if="bills">
+                        <h2>Bills awaiting your action</h2>
+                        <table>
+                            <t t-foreach="bills" t-as="b">
+                                <tr><td><t t-out="b.name"/></td><td class="muted"><t t-out="dict(b._fields['state'].selection)[b.state]"/></td>
+                                    <td style="text-align:right"><t t-out="inr(b.gross_amount)"/></td></tr>
+                            </t>
+                        </table>
+                    </div>
+                    <div class="foot">Implemented by Ochre | ochre.digital</div>
+                </div>
+            </body>
+        </html>
+    </template>
+</odoo>

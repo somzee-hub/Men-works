@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ochre_menatwork.ControlRoom">
+        <div class="o_action mw_cr">
+            <div class="mw_cr_head">
+                <img src="/ochre_menatwork/static/src/img/ochre-logo.png" alt="Ochre" class="mw_cr_logo"/>
+                <div class="mw_cr_title">
+                    <h1>MEP Control Room</h1>
+                    <div class="mw_cr_sub" t-if="this.state.data">
+                        <t t-out="this.state.data.company"/> | <t t-out="this.state.data.today"/> | <t t-out="this.state.data.user"/>
+                    </div>
+                </div>
+                <button class="btn btn-secondary mw_cr_refresh" t-on-click="() => this.load()">Refresh</button>
+            </div>
+            <div class="mw_cr_body" t-if="this.state.data">
+                <div class="mw_cr_tip">
+                    <img src="/ochre_menatwork/static/src/img/doozie-waving.png" alt="Doozie" class="mw_cr_doozie"/>
+                    <div>Two questions run this business: where is every project and what is stopping it, and where is our money stuck. Every tile opens the records behind it.</div>
+                </div>
+                <t t-foreach="this.state.data.rows" t-as="row" t-key="row.title">
+                    <div class="mw_cr_row">
+                        <h3 t-out="row.title"/>
+                        <div class="mw_cr_tiles">
+                            <t t-foreach="row.tiles" t-as="tile" t-key="tile.label">
+                                <div t-attf-class="mw_cr_tile mw_tone_#{tile.tone}" t-on-click="() => this.openTile(tile)">
+                                    <div class="mw_cr_val" t-out="tile.value"/>
+                                    <div class="mw_cr_lbl" t-out="tile.label"/>
+                                    <div class="mw_cr_tsub" t-if="tile.sub" t-out="tile.sub"/>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+                <div class="mw_cr_row">
+                    <h3>Projects by stage</h3>
+                    <div class="mw_cr_funnel">
+                        <t t-foreach="this.state.data.funnel" t-as="step" t-key="step.key">
+                            <div class="mw_cr_step" t-on-click="() => this.openStage(step)">
+                                <div class="mw_cr_scount" t-out="step.count"/>
+                                <div class="mw_cr_slabel" t-out="step.label"/>
+                                <div class="mw_cr_svalue" t-if="step.value" t-out="step.value"/>
+                                <div class="mw_cr_sblock" t-if="step.blocked"><t t-out="step.blocked"/> blocked</div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+                <div class="mw_cr_row">
+                    <h3>Live projects, worst first</h3>
+                    <table class="table table-sm mw_cr_watch">
+                        <thead><tr><th>Project</th><th>Client</th><th>Stage</th><th class="text-end">Certified %</th><th class="text-end">Days late</th><th t-if="this.state.data.show_money" class="text-end">Margin %</th><th>What is stopping it</th></tr></thead>
+                        <tbody>
+                            <t t-foreach="this.state.data.watch" t-as="w" t-key="w.id">
+                                <tr t-on-click="() => this.openProject(w.id)" class="mw_cr_link">
+                                    <td><b t-out="w.name"/> <t t-out="w.title"/></td>
+                                    <td t-out="w.client"/>
+                                    <td t-out="w.stage"/>
+                                    <td class="text-end" t-out="w.progress"/>
+                                    <td t-attf-class="text-end #{w.delay > 0 ? 'text-danger fw-bold' : ''}" t-out="w.delay"/>
+                                    <td t-if="this.state.data.show_money" t-attf-class="text-end #{w.margin !== null and w.margin &lt; 10 ? 'text-danger fw-bold' : ''}"><t t-out="w.margin === null ? '' : w.margin"/></td>
+                                    <td class="mw_cr_block" t-out="w.blocker"/>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <div class="mw_cr_note" t-if="this.state.data.overrides">Director gate overrides so far: <t t-out="this.state.data.overrides"/></div>
+                </div>
+                <div class="mw_cr_footer">Made by ochre.digital</div>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Drawings -->
+    <record id="view_mw_submittal_list" model="ir.ui.view">
+        <field name="name">mw.submittal.list</field>
+        <field name="model">mw.submittal</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'approved'" decoration-danger="is_late" decoration-warning="state == 'comments'">
+                <field name="project_id"/>
+                <field name="kind"/>
+                <field name="service_id"/>
+                <field name="drawing_no"/>
+                <field name="name"/>
+                <field name="revision"/>
+                <field name="state" widget="badge"/>
+                <field name="submitted_on"/>
+                <field name="days_with_consultant"/>
+                <field name="approved_on"/>
+                <field name="is_late" column_invisible="1"/>
+                <button name="action_submit" type="object" string="Submit" icon="send" invisible="state not in ('draft', 'comments')"/>
+                <button name="action_approve" type="object" string="Approved" icon="check" invisible="state != 'submitted'"/>
+                <button name="action_comments" type="object" string="Comments" icon="chat_bubble" invisible="state != 'submitted'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_mw_submittal_form" model="ir.ui.view">
+        <field name="name">mw.submittal.form</field>
+        <field name="model">mw.submittal</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Submit to consultant" class="oe_highlight" invisible="state not in ('draft', 'comments')"/>
+                    <button name="action_approve" type="object" string="Consultant approved" class="oe_highlight" invisible="state != 'submitted'"/>
+                    <button name="action_comments" type="object" string="Returned with comments" invisible="state != 'submitted'"/>
+                    <button name="action_reject" type="object" string="Rejected" invisible="state != 'submitted'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="kind"/>
+                            <field name="service_id"/>
+                            <field name="name"/>
+                            <field name="drawing_no"/>
+                            <field name="make"/>
+                        </group>
+                        <group>
+                            <field name="revision"/>
+                            <field name="submitted_on"/>
+                            <field name="days_with_consultant"/>
+                            <field name="approved_on"/>
+                            <field name="file" filename="file_name"/>
+                            <field name="file_name" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="consultant_remarks" placeholder="Consultant remarks"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_mw_submittal_search" model="ir.ui.view">
+        <field name="name">mw.submittal.search</field>
+        <field name="model">mw.submittal</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="project_id"/>
+                <filter name="pending" string="With consultant" domain="[('state', '=', 'submitted')]"/>
+                <filter name="late" string="Late" domain="[('is_late', '=', True)]"/>
+                <filter name="comments" string="Returned with comments" domain="[('state', '=', 'comments')]"/>
+                <filter name="g_project" string="Project" context="{'group_by': 'project_id'}"/>
+                <filter name="g_service" string="Service" context="{'group_by': 'service_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_mw_submittal" model="ir.actions.act_window">
+        <field name="name">Drawings and submittals</field>
+        <field name="res_model">mw.submittal</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_pending': 1}</field>
+    </record>
+
+    <!-- Materials -->
+    <record id="view_mw_material_list" model="ir.ui.view">
+        <field name="name">mw.material.line.list</field>
+        <field name="model">mw.material.line</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_late" decoration-success="status == 'received'">
+                <header>
+                    <button name="action_create_rfq" type="object" string="Create RFQs" groups="ochre_menatwork.group_purchase_user"/>
+                </header>
+                <field name="project_id"/>
+                <field name="product_id"/>
+                <field name="long_lead"/>
+                <field name="qty"/>
+                <field name="need_by"/>
+                <field name="vendor_id"/>
+                <field name="purchase_id"/>
+                <field name="expected_date"/>
+                <field name="received_qty"/>
+                <field name="status" widget="badge"/>
+                <field name="is_late" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_mw_material_search" model="ir.ui.view">
+        <field name="name">mw.material.line.search</field>
+        <field name="model">mw.material.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="project_id"/>
+                <field name="vendor_id"/>
+                <filter name="to_order" string="To order" domain="[('purchase_line_id', '=', False)]"/>
+                <filter name="long" string="Long lead" domain="[('long_lead', '=', True)]"/>
+                <filter name="g_project" string="Project" context="{'group_by': 'project_id'}"/>
+                <filter name="g_vendor" string="Vendor" context="{'group_by': 'vendor_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_mw_material" model="ir.actions.act_window">
+        <field name="name">Project materials</field>
+        <field name="res_model">mw.material.line</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Hindrances -->
+    <record id="view_mw_hindrance_list" model="ir.ui.view">
+        <field name="name">mw.hindrance.list</field>
+        <field name="model">mw.hindrance</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'open' and severity == 'critical'" decoration-muted="state == 'closed'">
+                <field name="project_id"/>
+                <field name="name"/>
+                <field name="severity"/>
+                <field name="responsible"/>
+                <field name="raised_on"/>
+                <field name="days_open"/>
+                <field name="wasted_cost" sum="Idle cost"/>
+                <field name="letter_sent"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_mw_hindrance" model="ir.actions.act_window">
+        <field name="name">Hindrance register</field>
+        <field name="res_model">mw.hindrance</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'open')]</field>
+    </record>
+
+    <!-- Expenses -->
+    <record id="view_mw_expense_list" model="ir.ui.view">
+        <field name="name">mw.site.expense.list</field>
+        <field name="model">mw.site.expense</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'approved'" decoration-muted="state == 'rejected'">
+                <field name="date"/>
+                <field name="project_id"/>
+                <field name="user_id"/>
+                <field name="category"/>
+                <field name="name"/>
+                <field name="amount" sum="Total"/>
+                <field name="state" widget="badge"/>
+                <field name="approved_by"/>
+                <button name="action_approve" type="object" icon="check" string="Approve" invisible="state != 'submitted'" groups="ochre_menatwork.group_projects_head"/>
+                <button name="action_reject" type="object" icon="close" string="Reject" invisible="state != 'submitted'" groups="ochre_menatwork.group_projects_head"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_mw_expense_search" model="ir.ui.view">
+        <field name="name">mw.site.expense.search</field>
+        <field name="model">mw.site.expense</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="project_id"/>
+                <field name="user_id"/>
+                <filter name="to_approve" string="Waiting approval" domain="[('state', '=', 'submitted')]"/>
+                <filter name="g_project" string="Project" context="{'group_by': 'project_id'}"/>
+                <filter name="g_cat" string="Category" context="{'group_by': 'category'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_mw_expense" model="ir.actions.act_window">
+        <field name="name">Site expenses</field>
+        <field name="res_model">mw.site.expense</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_approve': 1}</field>
+    </record>
+
+    <!-- Bank guarantees -->
+    <record id="view_mw_guarantee_list" model="ir.ui.view">
+        <field name="name">mw.guarantee.list</field>
+        <field name="model">mw.guarantee</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'submitted' and days_to_expiry &lt; 30" decoration-muted="state == 'returned'">
+                <field name="project_id"/>
+                <field name="partner_id"/>
+                <field name="kind"/>
+                <field name="number"/>
+                <field name="bank"/>
+                <field name="amount" sum="Total"/>
+                <field name="expiry_date"/>
+                <field name="days_to_expiry"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_mw_guarantee" model="ir.actions.act_window">
+        <field name="name">Bank guarantees</field>
+        <field name="res_model">mw.guarantee</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '!=', 'returned')]</field>
+    </record>
+</odoo>

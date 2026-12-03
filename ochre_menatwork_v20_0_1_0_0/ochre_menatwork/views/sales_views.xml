@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_form_mw" model="ir.ui.view">
+        <field name="name">crm.lead.form.mw</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_mw_create_boq_quote" type="object" string="Build BOQ quotation" class="btn-secondary"
+                        invisible="type == 'lead' or not mw_service_ids"/>
+            </xpath>
+            <xpath expr="//notebook/page[@name='internal_notes']" position="before">
+                <page string="MEP enquiry" name="mw_enquiry">
+                    <group>
+                        <group>
+                            <field name="mw_project_type"/>
+                            <field name="mw_site_city"/>
+                            <field name="mw_consultant_id"/>
+                            <field name="mw_tender_due"/>
+                        </group>
+                        <group>
+                            <field name="mw_area_sqft"/>
+                            <field name="mw_service_ids" widget="many2many_tags"/>
+                            <field name="mw_estimate"/>
+                            <field name="mw_estimate_note"/>
+                            <button name="action_mw_estimate_to_revenue" type="object" string="Use as expected revenue" class="btn-link p-0" colspan="2"/>
+                        </group>
+                    </group>
+                    <group invisible="not mw_asset_id and not mw_amc_id">
+                        <field name="mw_asset_id"/>
+                        <field name="mw_amc_id"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_form_mw" model="ir.ui.view">
+        <field name="name">sale.order.form.mw</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_mw_request_margin_approval" type="object" string="Ask Director to approve margin"
+                        class="btn-warning" invisible="not mw_below_floor or mw_margin_state in ('to_approve', 'approved') or state not in ('draft', 'sent')"/>
+                <button name="action_mw_approve_margin" type="object" string="Approve margin" class="btn-success"
+                        groups="ochre_menatwork.group_director" invisible="mw_margin_state != 'to_approve'"/>
+                <button name="action_mw_refuse_margin" type="object" string="Refuse margin"
+                        groups="ochre_menatwork.group_director" invisible="mw_margin_state != 'to_approve'"/>
+                <button name="action_mw_new_revision" type="object" string="New revision" invisible="not mw_is_mep or state not in ('draft', 'sent')"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_mw_open_projects" type="object" class="oe_stat_button" icon="build" invisible="not mw_project_count">
+                    <field name="mw_project_count" widget="statinfo" string="MEP project"/>
+                </button>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <field name="mw_below_floor" invisible="1"/>
+                <div class="alert alert-danger" role="alert" invisible="not mw_below_floor or mw_margin_state == 'approved' or state not in ('draft', 'sent')">
+                    Margin <field name="mw_margin_pct" class="d-inline" widget="float" digits="[16,1]"/>% is below the floor. The order cannot be confirmed until a Director approves it.
+                </div>
+            </xpath>
+            <xpath expr="//notebook/page[@name='order_lines']" position="after">
+                <page string="MEP contract" name="mw_contract" invisible="not mw_is_mep">
+                    <group>
+                        <group>
+                            <field name="mw_is_mep"/>
+                            <field name="mw_project_type"/>
+                            <field name="mw_service_ids" widget="many2many_tags"/>
+                            <field name="mw_consultant_id"/>
+                            <field name="mw_site_city"/>
+                            <field name="mw_area_sqft"/>
+                            <field name="mw_revision"/>
+                            <field name="mw_validity_days"/>
+                        </group>
+                        <group string="Margin" groups="sales_team.group_sale_salesman_all_leads,ochre_menatwork.group_director">
+                            <field name="mw_cost_total"/>
+                            <field name="mw_margin_amount"/>
+                            <field name="mw_margin_pct"/>
+                            <field name="mw_margin_state"/>
+                            <field name="mw_margin_reason"/>
+                            <field name="mw_margin_approved_by"/>
+                        </group>
+                    </group>
+                    <field name="mw_payment_terms_text"/>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//column[@name='price_unit']" position="after">
+                <field name="mw_cost_rate" optional="hide" groups="sales_team.group_sale_salesman_all_leads"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_list_mw" model="ir.ui.view">
+        <field name="name">sale.order.list.mw</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_quotation_tree"/>
+        <field name="arch" type="xml">
+            <field name="amount_total" position="before">
+                <field name="mw_revision" optional="hide"/>
+                <field name="mw_margin_pct" optional="show" groups="sales_team.group_sale_salesman_all_leads"/>
+                <field name="mw_margin_state" optional="show" widget="badge"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="action_mw_quotations" model="ir.actions.act_window">
+        <field name="name">BOQ quotations</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="sale.view_quotation_tree"/>
+        <field name="domain">[('mw_is_mep', '=', True)]</field>
+        <field name="context">{'default_mw_is_mep': True}</field>
+    </record>
+    <record id="action_mw_enquiries" model="ir.actions.act_window">
+        <field name="name">MEP enquiries</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('type', '=', 'opportunity')]</field>
+        <field name="context">{'default_type': 'opportunity'}</field>
+    </record>
+
+    <record id="purchase_order_form_mw" model="ir.ui.view">
+        <field name="name">purchase.order.form.mw</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_ref" position="after">
+                <field name="mw_project_id"/>
+                <field name="mw_approval_note"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Users and access -->
+    <record id="view_mw_users_list" model="ir.ui.view">
+        <field name="name">res.users.list.mw</field>
+        <field name="model">res.users</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="name"/>
+                <field name="login"/>
+                <field name="mw_role"/>
+                <button name="action_mw_change_access" type="object" string="Change access" icon="key" groups="ochre_menatwork.group_director"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_mw_users" model="ir.actions.act_window">
+        <field name="name">Users and roles</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_mw_users_list"/>
+        <field name="domain">[('share', '=', False), ('login', '!=', '__system__')]</field>
+    </record>
+</odoo>

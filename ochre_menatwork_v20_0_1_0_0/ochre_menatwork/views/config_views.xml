@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mw_service_list" model="ir.ui.view">
+        <field name="name">mw.service.list</field>
+        <field name="model">mw.service</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="rate_sqft"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_mw_service" model="ir.actions.act_window">
+        <field name="name">MEP services and budget rates</field>
+        <field name="res_model">mw.service</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_mw_check_template_list" model="ir.ui.view">
+        <field name="name">mw.check.template.list</field>
+        <field name="model">mw.check.template</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="kind"/>
+                <field name="service_id"/>
+                <field name="name"/>
+                <field name="test_type"/>
+                <field name="limit"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_mw_check_template_search" model="ir.ui.view">
+        <field name="name">mw.check.template.search</field>
+        <field name="model">mw.check.template</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="g_kind" string="Checklist" context="{'group_by': 'kind'}"/>
+                <filter name="g_service" string="Service" context="{'group_by': 'service_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_mw_check_template" model="ir.actions.act_window">
+        <field name="name">Checklist and test templates</field>
+        <field name="res_model">mw.check.template</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_g_kind': 1}</field>
+    </record>
+
+    <record id="view_mw_settings_form" model="ir.ui.view">
+        <field name="name">mw.settings.form</field>
+        <field name="model">mw.settings</field>
+        <field name="arch" type="xml">
+            <form string="MEP Settings">
+                <sheet>
+                    <group>
+                        <group string="Sales">
+                            <field name="margin_floor"/>
+                        </group>
+                        <group string="Contract terms (defaults for new projects)">
+                            <field name="advance_pct"/>
+                            <field name="retention_pct"/>
+                            <field name="tds_pct"/>
+                            <field name="qty_tolerance_pct"/>
+                        </group>
+                        <group string="Execution">
+                            <field name="exec_pct_for_testing"/>
+                            <field name="drawing_sla_days"/>
+                            <field name="expense_director_limit"/>
+                            <field name="labour_share_pct"/>
+                        </group>
+                        <group string="Purchase approvals">
+                            <field name="po_head_limit"/>
+                            <field name="po_director_limit"/>
+                        </group>
+                        <group string="Testing limits (new projects)">
+                            <field name="earth_max_ohm"/>
+                            <field name="ir_min_mohm"/>
+                            <field name="hydro_factor"/>
+                        </group>
+                        <group string="Service">
+                            <field name="sla_critical_h"/>
+                            <field name="sla_high_h"/>
+                            <field name="sla_normal_h"/>
+                            <field name="service_due_days"/>
+                            <field name="amc_renewal_days"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="oe_highlight"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_mw_settings" model="ir.actions.act_window">
+        <field name="name">MEP Settings</field>
+        <field name="res_model">mw.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_mw_access_wizard" model="ir.ui.view">
+        <field name="name">mw.access.wizard.form</field>
+        <field name="model">mw.access.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Give Access">
+                <group>
+                    <group>
+                        <field name="mode" widget="radio" options="{'horizontal': true}"/>
+                        <field name="user_id" invisible="mode != 'existing'" required="mode == 'existing'" options="{'no_create': True}"/>
+                        <field name="current_role" invisible="mode != 'existing' or not user_id"/>
+                        <field name="name" invisible="mode != 'new'" required="mode == 'new'"/>
+                        <field name="login" invisible="mode != 'new'" required="mode == 'new'"/>
+                        <field name="password" invisible="mode != 'new'" required="mode == 'new'" password="True"/>
+                        <field name="allowed"/>
+                    </group>
+                    <group>
+                        <field name="role" widget="radio"/>
+                    </group>
+                </group>
+                <group string="What this person will see">
+                    <field name="preview" nolabel="1" colspan="2"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="oe_highlight"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_mw_access_wizard" model="ir.actions.act_window">
+        <field name="name">Give Access</field>
+        <field name="res_model">mw.access.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

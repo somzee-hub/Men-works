@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mw_project_list" model="ir.ui.view">
+        <field name="name">mw.project.list</field>
+        <field name="model">mw.project</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_blocked and delay_days &gt; 0" decoration-warning="is_blocked and delay_days == 0" decoration-muted="stage == 'closed'">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="partner_id"/>
+                <field name="site_city" optional="show"/>
+                <field name="stage" widget="badge"/>
+                <field name="site_engineer_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="contract_value" sum="Order book" groups="ochre_menatwork.group_projects_head,ochre_menatwork.group_accounts_user,ochre_menatwork.group_support"/>
+                <field name="progress_pct" widget="progressbar" string="Certified %"/>
+                <field name="delay_days" string="Days late"/>
+                <field name="planned_end" optional="show"/>
+                <field name="margin_pct" optional="hide" groups="ochre_menatwork.group_projects_head,ochre_menatwork.group_accounts_user"/>
+                <field name="is_blocked" column_invisible="1"/>
+                <field name="blocker" string="What is stopping it" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mw_project_kanban" model="ir.ui.view">
+        <field name="name">mw.project.kanban</field>
+        <field name="model">mw.project</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage" records_draggable="0" class="o_kanban_small_column">
+                <field name="is_blocked"/>
+                <field name="delay_days"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <span t-if="record.is_blocked.raw_value" class="badge text-bg-danger">Blocked</span>
+                        </div>
+                        <field name="title"/>
+                        <field name="partner_id" class="text-muted"/>
+                        <div class="d-flex justify-content-between mt-1">
+                            <field name="progress_pct" widget="progressbar"/>
+                        </div>
+                        <div t-if="record.delay_days.raw_value &gt; 0" class="text-danger small"><field name="delay_days"/> days late</div>
+                        <footer>
+                            <field name="site_engineer_id" widget="many2one_avatar_user"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_mw_project_search" model="ir.ui.view">
+        <field name="name">mw.project.search</field>
+        <field name="model">mw.project</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="partner_id"/>
+                <field name="site_engineer_id"/>
+                <filter name="my" string="My projects" domain="['|', ('site_engineer_id', '=', uid), ('project_manager_id', '=', uid)]"/>
+                <filter name="live" string="Live" domain="[('stage', 'not in', ('dlp', 'closed'))]"/>
+                <filter name="blocked" string="Stuck at a gate" domain="[('is_blocked', '=', True)]"/>
+                <filter name="late" string="Late" domain="[('delay_days', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="dlp" string="In defect liability" domain="[('stage', '=', 'dlp')]"/>
+                <filter name="g_stage" string="Stage" context="{'group_by': 'stage'}"/>
+                <filter name="g_client" string="Client" context="{'group_by': 'partner_id'}"/>
+                <filter name="g_type" string="Project type" context="{'group_by': 'project_type'}"/>
+                <filter name="g_se" string="Site engineer" context="{'group_by': 'site_engineer_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_mw_project_form" model="ir.ui.view">
+        <field name="name">mw.project.form</field>
+        <field name="model">mw.project</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_next_stage" type="object" string="Move to next stage" class="oe_highlight"
+                            invisible="stage == 'closed'"/>
+                    <button name="action_open_override" type="object" string="Director override"
+                            groups="ochre_menatwork.group_director" invisible="not is_blocked or stage in ('statutory', 'closed')"/>
+                    <button name="action_create_rfqs" type="object" string="Create RFQs"
+                            groups="ochre_menatwork.group_purchase_user" invisible="stage in ('dlp', 'closed')"/>
+                    <button name="action_new_ra_bill" type="object" string="New RA bill"
+                            groups="ochre_menatwork.group_accounts_user" invisible="stage not in ('execution', 'testing', 'statutory', 'handover')"/>
+                    <button name="action_open_receipt" type="object" string="Record receipt"
+                            groups="ochre_menatwork.group_accounts_user"/>
+                    <button name="action_print_readiness_letter" type="object" string="Site readiness letter"
+                            groups="ochre_menatwork.group_projects_user" invisible="stage not in ('design', 'execution')"/>
+                    <field name="stage" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_ra" type="object" class="oe_stat_button" icon="payments">
+                            <field name="ra_count" widget="statinfo" string="RA bills"/>
+                        </button>
+                        <button name="action_view_po" type="object" class="oe_stat_button" icon="shopping_cart">
+                            <field name="po_count" widget="statinfo" string="Purchase orders"/>
+                        </button>
+                        <button name="action_view_tasks" type="object" class="oe_stat_button" icon="format_list_bulleted" string="Tasks"/>
+                        <button name="action_view_assets" type="object" class="oe_stat_button" icon="settings">
+                            <field name="asset_count" widget="statinfo" string="Assets"/>
+                        </button>
+                    </div>
+                    <field name="is_blocked" invisible="1"/>
+                    <div class="alert alert-warning mb-2" role="alert" invisible="not is_blocked">
+                        <strong>Before <field name="next_stage_label" class="d-inline"/>:</strong>
+                        <field name="blocker" class="d-block" style="white-space: pre-line"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" class="d-inline"/> <field name="title" placeholder="Project name" class="d-inline"/></h1>
+                    </div>
+                    <group>
+                        <group string="Contract">
+                            <field name="partner_id"/>
+                            <field name="consultant_id"/>
+                            <field name="project_type"/>
+                            <field name="site_city"/>
+                            <field name="service_ids" widget="many2many_tags"/>
+                            <field name="wo_number"/>
+                            <field name="wo_date"/>
+                            <field name="contract_value" groups="ochre_menatwork.group_projects_head,ochre_menatwork.group_accounts_user,ochre_menatwork.group_support"/>
+                            <field name="sale_order_id" groups="sales_team.group_sale_salesman,ochre_menatwork.group_accounts_user,ochre_menatwork.group_support"/>
+                        </group>
+                        <group string="Team and dates">
+                            <field name="project_manager_id" widget="many2one_avatar_user"/>
+                            <field name="site_engineer_id" widget="many2one_avatar_user"/>
+                            <field name="start_date"/>
+                            <field name="planned_end"/>
+                            <field name="delay_days" invisible="not delay_days" decoration-danger="1"/>
+                            <field name="days_in_stage"/>
+                            <field name="completion_date" invisible="not completion_date"/>
+                            <field name="dlp_end" invisible="not completion_date"/>
+                            <field name="progress_pct" widget="progressbar"/>
+                            <field name="project_id"/>
+                            <field name="track_url" widget="CopyClipboardChar" groups="ochre_menatwork.group_projects_head,ochre_menatwork.group_accounts_user"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="BOQ" name="boq">
+                            <field name="boq_line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="service_id" optional="show"/>
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="uom_id" optional="show"/>
+                                    <field name="qty"/>
+                                    <field name="rate"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="cost_rate" optional="hide" groups="ochre_menatwork.group_projects_head"/>
+                                    <field name="executed_qty"/>
+                                    <field name="exec_pct" widget="progressbar"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Drawings and approvals" name="drawings">
+                            <field name="submittal_ids">
+                                <list editable="bottom" decoration-success="state == 'approved'" decoration-danger="is_late" decoration-warning="state == 'comments'">
+                                    <field name="kind"/>
+                                    <field name="service_id"/>
+                                    <field name="drawing_no" optional="show"/>
+                                    <field name="name"/>
+                                    <field name="make" optional="show"/>
+                                    <field name="revision"/>
+                                    <field name="state" readonly="1"/>
+                                    <field name="submitted_on"/>
+                                    <field name="days_with_consultant"/>
+                                    <field name="approved_on" optional="show"/>
+                                    <field name="is_late" column_invisible="1"/>
+                                    <button name="action_submit" type="object" string="Submit" icon="send" invisible="state not in ('draft', 'comments')"/>
+                                    <button name="action_approve" type="object" string="Approved" icon="check" invisible="state != 'submitted'"/>
+                                    <button name="action_comments" type="object" string="Comments" icon="chat_bubble" invisible="state != 'submitted'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Materials" name="materials">
+                            <field name="material_line_ids">
+                                <list editable="bottom" decoration-danger="is_late" decoration-success="status == 'received'">
+                                    <field name="product_id"/>
+                                    <field name="long_lead"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id" optional="show"/>
+                                    <field name="need_by"/>
+                                    <field name="vendor_id"/>
+                                    <field name="price_unit" optional="show" groups="ochre_menatwork.group_purchase_user,ochre_menatwork.group_projects_head"/>
+                                    <field name="purchase_id" readonly="1"/>
+                                    <field name="expected_date" optional="show"/>
+                                    <field name="ordered_qty"/>
+                                    <field name="received_qty"/>
+                                    <field name="status" widget="badge"/>
+                                    <field name="is_late" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Site readiness" name="readiness">
+                            <field name="readiness_line_ids" context="{'default_kind': 'readiness'}">
+                                <list editable="bottom" decoration-success="done">
+                                    <field name="name"/>
+                                    <field name="service_id"/>
+                                    <field name="done"/>
+                                    <field name="done_by" optional="show"/>
+                                    <field name="done_on"/>
+                                    <field name="remarks"/>
+                                    <field name="kind" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <field name="hindrance_ids">
+                                <list editable="bottom" decoration-danger="state == 'open' and severity == 'critical'" decoration-muted="state == 'closed'">
+                                    <field name="name"/>
+                                    <field name="severity"/>
+                                    <field name="responsible"/>
+                                    <field name="raised_on"/>
+                                    <field name="days_open"/>
+                                    <field name="wasted_cost" sum="Idle cost"/>
+                                    <field name="letter_sent"/>
+                                    <field name="state" readonly="1"/>
+                                    <button name="action_close" type="object" icon="check" string="Close" invisible="state == 'closed'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Site log" name="site_log">
+                            <field name="site_log_ids">
+                                <list editable="top">
+                                    <field name="date"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="manpower_own" sum="Own"/>
+                                    <field name="manpower_sub" sum="Labour"/>
+                                    <field name="subcontractor_id" optional="show"/>
+                                    <field name="work_done"/>
+                                    <field name="hindrance_note" optional="show"/>
+                                    <field name="photo" widget="image" options="{'size': [40, 40]}" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Testing" name="testing">
+                            <field name="testing_line_ids" context="{'default_kind': 'testing'}">
+                                <list editable="bottom" decoration-success="result == 'pass'" decoration-danger="result == 'fail'">
+                                    <field name="service_id"/>
+                                    <field name="name"/>
+                                    <field name="test_type" optional="show"/>
+                                    <field name="location" optional="show"/>
+                                    <field name="limit"/>
+                                    <field name="reading"/>
+                                    <field name="done" string="Ticked" invisible="test_type not in (False, 'none')"/>
+                                    <field name="result" widget="badge" decoration-success="result == 'pass'" decoration-danger="result == 'fail'"/>
+                                    <field name="witness" optional="show"/>
+                                    <field name="done_on"/>
+                                    <field name="kind" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Statutory and handover" name="handover">
+                            <group>
+                                <group string="Statutory approvals">
+                                    <field name="needs_fire_noc"/>
+                                    <field name="fire_noc_applied" invisible="not needs_fire_noc"/>
+                                    <field name="fire_noc_no" invisible="not needs_fire_noc"/>
+                                    <field name="fire_noc_date" invisible="not needs_fire_noc"/>
+                                    <field name="needs_ceig"/>
+                                    <field name="ceig_no" invisible="not needs_ceig"/>
+                                    <field name="ceig_date" invisible="not needs_ceig"/>
+                                </group>
+                                <group string="Handover">
+                                    <field name="completion_cert_no"/>
+                                    <field name="completion_cert_date"/>
+                                    <field name="as_built_submitted"/>
+                                    <field name="om_manual_submitted"/>
+                                    <field name="dlp_months"/>
+                                </group>
+                            </group>
+                            <field name="handover_line_ids" context="{'default_kind': 'handover'}">
+                                <list editable="bottom" decoration-success="done">
+                                    <field name="name"/>
+                                    <field name="done"/>
+                                    <field name="done_by"/>
+                                    <field name="done_on"/>
+                                    <field name="kind" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Billing and cash" name="cash" groups="ochre_menatwork.group_projects_head,ochre_menatwork.group_accounts_user,ochre_menatwork.group_support">
+                            <group>
+                                <group string="Contract money">
+                                    <field name="contract_value"/>
+                                    <field name="executed_value"/>
+                                    <field name="uncertified_value"/>
+                                    <field name="certified_not_invoiced"/>
+                                    <field name="receivable"/>
+                                    <field name="received_value"/>
+                                    <field name="retention_held"/>
+                                </group>
+                                <group string="Advance and margin">
+                                    <field name="advance_pct"/>
+                                    <field name="advance_bg_required"/>
+                                    <field name="advance_amount"/>
+                                    <field name="advance_received"/>
+                                    <field name="advance_balance"/>
+                                    <field name="retention_pct"/>
+                                    <field name="tds_pct"/>
+                                    <field name="budget_cost"/>
+                                    <field name="cost_booked"/>
+                                    <field name="forecast_cost"/>
+                                    <field name="projected_margin_pct"/>
+                                    <field name="margin_pct" decoration-danger="margin_pct &lt; 10" decoration-success="margin_pct &gt;= 15"/>
+                                    <field name="override_count" invisible="not override_count"/>
+                                </group>
+                            </group>
+                            <field name="ra_bill_ids" readonly="1">
+                                <list decoration-success="state == 'paid'" decoration-danger="state == 'submitted' and days_pending &gt; 15">
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="gross_amount" sum="Billed"/>
+                                    <field name="certified_amount" sum="Certified"/>
+                                    <field name="net_payable" sum="Net"/>
+                                    <field name="received_amount" sum="Received"/>
+                                    <field name="balance_due" sum="Due"/>
+                                    <field name="days_pending"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                            <field name="guarantee_ids">
+                                <list editable="bottom" decoration-danger="state == 'submitted' and days_to_expiry &lt; 30">
+                                    <field name="kind"/>
+                                    <field name="number"/>
+                                    <field name="bank"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="issue_date"/>
+                                    <field name="expiry_date"/>
+                                    <field name="days_to_expiry"/>
+                                    <field name="state" readonly="1"/>
+                                    <button name="action_submit" type="object" icon="send" string="Submitted" invisible="state != 'to_submit'"/>
+                                    <button name="action_return" type="object" icon="undo" string="Returned" invisible="state != 'submitted'"/>
+                                </list>
+                            </field>
+                            <field name="payment_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="mw_receipt_type"/>
+                                    <field name="mw_ra_bill_id"/>
+                                    <field name="memo"/>
+                                    <field name="amount" sum="Received"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Site expenses" name="expenses" groups="ochre_menatwork.group_projects_user,ochre_menatwork.group_accounts_user,ochre_menatwork.group_support">
+                            <field name="expense_ids">
+                                <list editable="top" decoration-muted="state == 'rejected'" decoration-success="state == 'approved'">
+                                    <field name="date"/>
+                                    <field name="user_id"/>
+                                    <field name="category"/>
+                                    <field name="name"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="state" readonly="1"/>
+                                    <field name="approved_by" optional="show"/>
+                                    <button name="action_submit" type="object" icon="send" string="Submit" invisible="state != 'draft'"/>
+                                    <button name="action_approve" type="object" icon="check" string="Approve" invisible="state != 'submitted'" groups="ochre_menatwork.group_projects_head"/>
+                                    <button name="action_reject" type="object" icon="close" string="Reject" invisible="state != 'submitted'" groups="ochre_menatwork.group_projects_head"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mw_project" model="ir.actions.act_window">
+        <field name="name">MEP Projects</field>
+        <field name="res_model">mw.project</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_live': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No MEP project yet</p>
+            <p>Projects open on their own when a BOQ quotation is confirmed. Load the demo data from Configuration, Demo Data, to see a full year of work.</p>
+        </field>
+    </record>
+    <record id="action_mw_project_blocked" model="ir.actions.act_window">
+        <field name="name">Projects stuck at a gate</field>
+        <field name="res_model">mw.project</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_blocked': 1}</field>
+    </record>
+</odoo>

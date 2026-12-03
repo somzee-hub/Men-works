@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Assets -->
+    <record id="view_mw_asset_list" model="ir.ui.view">
+        <field name="name">mw.asset.list</field>
+        <field name="model">mw.asset</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="next_service_due and due_in_days &lt; 0" decoration-warning="next_service_due and due_in_days &gt;= 0 and due_in_days &lt;= 30">
+                <field name="tag"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="project_id" optional="show"/>
+                <field name="service_id"/>
+                <field name="location" optional="show"/>
+                <field name="installed_on" optional="hide"/>
+                <field name="warranty_end"/>
+                <field name="next_service_due"/>
+                <field name="due_in_days" optional="show"/>
+                <field name="coverage" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_mw_asset_form" model="ir.ui.view">
+        <field name="name">mw.asset.form</field>
+        <field name="model">mw.asset</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1><field name="tag" placeholder="Asset tag"/></div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="project_id"/>
+                            <field name="product_id"/>
+                            <field name="service_id"/>
+                            <field name="location"/>
+                            <field name="serial_no"/>
+                        </group>
+                        <group>
+                            <field name="installed_on"/>
+                            <field name="warranty_end"/>
+                            <field name="under_warranty"/>
+                            <field name="service_interval"/>
+                            <field name="next_service_due"/>
+                            <field name="coverage"/>
+                            <field name="amc_id"/>
+                        </group>
+                    </group>
+                    <field name="ticket_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="subject"/>
+                            <field name="kind"/>
+                            <field name="opened_at"/>
+                            <field name="state"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_mw_asset_search" model="ir.ui.view">
+        <field name="name">mw.asset.search</field>
+        <field name="model">mw.asset</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="tag"/>
+                <field name="partner_id"/>
+                <filter name="due30" string="Due in 30 days" domain="[('next_service_due', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter name="warranty" string="Under warranty" domain="[('warranty_end', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="g_client" string="Client" context="{'group_by': 'partner_id'}"/>
+                <filter name="g_service" string="Service" context="{'group_by': 'service_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_mw_asset" model="ir.actions.act_window">
+        <field name="name">Installed assets</field>
+        <field name="res_model">mw.asset</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Tickets -->
+    <record id="view_mw_ticket_list" model="ir.ui.view">
+        <field name="name">mw.ticket.list</field>
+        <field name="model">mw.ticket</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="sla_breached and state not in ('resolved', 'closed')" decoration-muted="state == 'closed'">
+                <field name="name"/>
+                <field name="subject"/>
+                <field name="partner_id"/>
+                <field name="asset_id" optional="show"/>
+                <field name="kind"/>
+                <field name="priority" widget="priority"/>
+                <field name="coverage" widget="badge"/>
+                <field name="opened_at"/>
+                <field name="deadline"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge"/>
+                <field name="sla_breached" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_mw_ticket_kanban" model="ir.ui.view">
+        <field name="name">mw.ticket.kanban</field>
+        <field name="model">mw.ticket</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="0">
+                <field name="sla_breached"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <span t-if="record.sla_breached.raw_value" class="badge text-bg-danger">SLA missed</span>
+                        </div>
+                        <field name="subject"/>
+                        <field name="partner_id" class="text-muted"/>
+                        <footer>
+                            <field name="priority" widget="priority"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_mw_ticket_form" model="ir.ui.view">
+        <field name="name">mw.ticket.form</field>
+        <field name="model">mw.ticket</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_assign" type="object" string="Assign" class="oe_highlight" invisible="state != 'new'" groups="ochre_menatwork.group_service_head"/>
+                    <button name="action_start" type="object" string="Reached site" class="oe_highlight" invisible="state != 'assigned'"/>
+                    <button name="action_resolve" type="object" string="Resolved" class="oe_highlight" invisible="state not in ('assigned', 'in_progress')"/>
+                    <button name="action_close" type="object" string="Close" invisible="state != 'resolved'" groups="ochre_menatwork.group_service_head"/>
+                    <button name="action_spares_quote" type="object" string="Spares quotation" invisible="coverage == 'warranty' or state == 'closed'"/>
+                    <button name="%(action_report_service)d" type="action" string="Service report" invisible="state not in ('resolved', 'closed')"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="sla_breached" invisible="1"/>
+                    <div class="alert alert-danger" role="alert" invisible="not sla_breached or state in ('resolved', 'closed')">SLA missed. Resolve-by time has passed.</div>
+                    <div class="oe_title"><h1><field name="name"/></h1><field name="subject" placeholder="What is the problem"/></div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="asset_id"/>
+                            <field name="project_id"/>
+                            <field name="service_id"/>
+                            <field name="kind"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="coverage"/>
+                        </group>
+                        <group>
+                            <field name="opened_at"/>
+                            <field name="deadline"/>
+                            <field name="hours_open" widget="float_time"/>
+                            <field name="user_id"/>
+                            <field name="technician_id"/>
+                            <field name="resolved_at"/>
+                            <field name="spares_order_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                        <field name="root_cause"/>
+                        <field name="resolution"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_mw_ticket_search" model="ir.ui.view">
+        <field name="name">mw.ticket.search</field>
+        <field name="model">mw.ticket</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="subject"/>
+                <field name="partner_id"/>
+                <filter name="open" string="Open" domain="[('state', 'not in', ('resolved', 'closed'))]"/>
+                <filter name="sla" string="SLA missed" domain="[('sla_breached', '=', True)]"/>
+                <filter name="mine" string="Mine" domain="[('user_id', '=', uid)]"/>
+                <filter name="g_client" string="Client" context="{'group_by': 'partner_id'}"/>
+                <filter name="g_kind" string="Type" context="{'group_by': 'kind'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_mw_ticket" model="ir.actions.act_window">
+        <field name="name">Service tickets</field>
+        <field name="res_model">mw.ticket</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <!-- AMC -->
+    <record id="view_mw_amc_list" model="ir.ui.view">
+        <field name="name">mw.amc.list</field>
+        <field name="model">mw.amc</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state == 'running' and days_left &lt;= 60" decoration-muted="state in ('expired', 'renewed')">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="service_ids" widget="many2many_tags"/>
+                <field name="kind"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="days_left"/>
+                <field name="value" sum="Total"/>
+                <field name="visits_done"/>
+                <field name="visits_missed"/>
+                <field name="renewal_lead_id" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_mw_amc_form" model="ir.ui.view">
+        <field name="name">mw.amc.form</field>
+        <field name="model">mw.amc</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start AMC" class="oe_highlight" invisible="state != 'draft'" groups="ochre_menatwork.group_service_head"/>
+                    <button name="action_create_renewal" type="object" string="Open renewal opportunity" invisible="state != 'running' or renewal_lead_id"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="project_id"/>
+                            <field name="service_ids" widget="many2many_tags"/>
+                            <field name="kind"/>
+                            <field name="value"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="days_left"/>
+                            <field name="visits_per_year"/>
+                            <field name="renewal_lead_id"/>
+                        </group>
+                    </group>
+                    <field name="visit_ids">
+                        <list editable="bottom" decoration-success="state == 'done'">
+                            <field name="date"/>
+                            <field name="technician_id"/>
+                            <field name="state"/>
+                            <field name="notes"/>
+                            <button name="action_done" type="object" icon="check" string="Done" invisible="state != 'planned'"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_mw_amc" model="ir.actions.act_window">
+        <field name="name">AMC contracts</field>
+        <field name="res_model">mw.amc</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

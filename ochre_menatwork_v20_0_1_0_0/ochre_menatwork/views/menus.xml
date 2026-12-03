@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_mw_control_room" model="ir.actions.client">
+        <field name="name">MEP Control Room</field>
+        <field name="tag">ochre_menatwork.control_room</field>
+    </record>
+
+    <menuitem id="menu_mw_root" name="MEP Projects" sequence="5"
+              web_icon="ochre_menatwork,static/description/icon.png"
+              groups="group_sales_user,group_design_user,group_projects_user,group_purchase_user,group_accounts_user,group_service_user,group_support,group_director"/>
+
+    <menuitem id="menu_mw_control" name="Control Room" parent="menu_mw_root" action="action_mw_control_room" sequence="1"/>
+
+    <menuitem id="menu_mw_sales" name="Sales" parent="menu_mw_root" sequence="10"
+              groups="group_sales_user,group_support,group_director"/>
+    <menuitem id="menu_mw_enquiries" name="Enquiries" parent="menu_mw_sales" action="action_mw_enquiries" sequence="1"/>
+    <menuitem id="menu_mw_quotes" name="BOQ quotations" parent="menu_mw_sales" action="action_mw_quotations" sequence="2"/>
+
+    <menuitem id="menu_mw_exec" name="Projects" parent="menu_mw_root" sequence="20"/>
+    <menuitem id="menu_mw_projects" name="All projects" parent="menu_mw_exec" action="action_mw_project" sequence="1"/>
+    <menuitem id="menu_mw_blocked" name="Stuck at a gate" parent="menu_mw_exec" action="action_mw_project_blocked" sequence="2"/>
+    <menuitem id="menu_mw_drawings" name="Drawings and submittals" parent="menu_mw_exec" action="action_mw_submittal" sequence="3"
+              groups="group_design_user,group_projects_user,group_support,group_director"/>
+    <menuitem id="menu_mw_materials" name="Materials" parent="menu_mw_exec" action="action_mw_material" sequence="4"
+              groups="group_purchase_user,group_projects_user,group_support,group_director"/>
+    <menuitem id="menu_mw_hindrances" name="Hindrances" parent="menu_mw_exec" action="action_mw_hindrance" sequence="5"
+              groups="group_projects_user,group_support,group_director"/>
+    <menuitem id="menu_mw_expenses" name="Site expenses" parent="menu_mw_exec" action="action_mw_expense" sequence="6"
+              groups="group_projects_user,group_accounts_user,group_support,group_director"/>
+
+    <menuitem id="menu_mw_billing" name="Billing" parent="menu_mw_root" sequence="30"
+              groups="group_accounts_user,group_projects_head,group_support,group_director"/>
+    <menuitem id="menu_mw_ra" name="RA bills" parent="menu_mw_billing" action="action_mw_ra_bill" sequence="1"/>
+    <menuitem id="menu_mw_receipts" name="Client receipts" parent="menu_mw_billing" action="action_mw_receipts" sequence="2"
+              groups="group_accounts_user,group_projects_head,group_support,group_director"/>
+    <menuitem id="menu_mw_bg" name="Bank guarantees" parent="menu_mw_billing" action="action_mw_guarantee" sequence="3"/>
+
+    <menuitem id="menu_mw_service" name="Service" parent="menu_mw_root" sequence="40"
+              groups="group_service_user,group_projects_head,group_sales_user,group_support,group_director"/>
+    <menuitem id="menu_mw_tickets" name="Service tickets" parent="menu_mw_service" action="action_mw_ticket" sequence="1"/>
+    <menuitem id="menu_mw_assets" name="Installed assets" parent="menu_mw_service" action="action_mw_asset" sequence="2"/>
+    <menuitem id="menu_mw_amc" name="AMC contracts" parent="menu_mw_service" action="action_mw_amc" sequence="3"
+              groups="group_service_user,group_sales_user,group_support,group_director"/>
+
+    <menuitem id="menu_mw_config" name="Configuration" parent="menu_mw_root" sequence="90" groups="group_director"/>
+    <menuitem id="menu_mw_settings" name="Settings" parent="menu_mw_config" action="action_mw_settings" sequence="1"/>
+    <menuitem id="menu_mw_services" name="Services and budget rates" parent="menu_mw_config" action="action_mw_service" sequence="2"/>
+    <menuitem id="menu_mw_checks" name="Checklist and test templates" parent="menu_mw_config" action="action_mw_check_template" sequence="3"/>
+    <menuitem id="menu_mw_access" name="Give Access" parent="menu_mw_config" action="action_mw_access_wizard" sequence="4"/>
+    <menuitem id="menu_mw_users" name="Users and roles" parent="menu_mw_config" action="action_mw_users" sequence="5"/>
+    <menuitem id="menu_mw_demo" name="Demo Data" parent="menu_mw_config" action="action_mw_demo_wizard" sequence="99"/>
+</odoo>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data noupdate="1">
+<record id="param_margin_floor" model="ir.config_parameter"><field name="key">ochre_menatwork.margin_floor</field><field name="value">15.0</field></record>
+<record id="param_advance_pct" model="ir.config_parameter"><field name="key">ochre_menatwork.advance_pct</field><field name="value">10.0</field></record>
+<record id="param_retention_pct" model="ir.config_parameter"><field name="key">ochre_menatwork.retention_pct</field><field name="value">5.0</field></record>
+<record id="param_tds_pct" model="ir.config_parameter"><field name="key">ochre_menatwork.tds_pct</field><field name="value">2.0</field></record>
+<record id="param_qty_tolerance_pct" model="ir.config_parameter"><field name="key">ochre_menatwork.qty_tolerance_pct</field><field name="value">5.0</field></record>
+<record id="param_exec_pct_for_testing" model="ir.config_parameter"><field name="key">ochre_menatwork.exec_pct_for_testing</field><field name="value">95.0</field></record>
+<record id="param_po_director_limit" model="ir.config_parameter"><field name="key">ochre_menatwork.po_director_limit</field><field name="value">2500000.0</field></record>
+<record id="param_po_head_limit" model="ir.config_parameter"><field name="key">ochre_menatwork.po_head_limit</field><field name="value">500000.0</field></record>
+<record id="param_expense_director_limit" model="ir.config_parameter"><field name="key">ochre_menatwork.expense_director_limit</field><field name="value">25000.0</field></record>
+<record id="param_drawing_sla_days" model="ir.config_parameter"><field name="key">ochre_menatwork.drawing_sla_days</field><field name="value">14.0</field></record>
+<record id="param_earth_max_ohm" model="ir.config_parameter"><field name="key">ochre_menatwork.earth_max_ohm</field><field name="value">1.0</field></record>
+<record id="param_ir_min_mohm" model="ir.config_parameter"><field name="key">ochre_menatwork.ir_min_mohm</field><field name="value">1.0</field></record>
+<record id="param_hydro_factor" model="ir.config_parameter"><field name="key">ochre_menatwork.hydro_factor</field><field name="value">1.5</field></record>
+<record id="param_sla_critical_h" model="ir.config_parameter"><field name="key">ochre_menatwork.sla_critical_h</field><field name="value">4.0</field></record>
+<record id="param_sla_high_h" model="ir.config_parameter"><field name="key">ochre_menatwork.sla_high_h</field><field name="value">24.0</field></record>
+<record id="param_sla_normal_h" model="ir.config_parameter"><field name="key">ochre_menatwork.sla_normal_h</field><field name="value">72.0</field></record>
+<record id="param_amc_renewal_days" model="ir.config_parameter"><field name="key">ochre_menatwork.amc_renewal_days</field><field name="value">60.0</field></record>
+<record id="param_service_due_days" model="ir.config_parameter"><field name="key">ochre_menatwork.service_due_days</field><field name="value">15.0</field></record>
+<record id="param_labour_share_pct" model="ir.config_parameter"><field name="key">ochre_menatwork.labour_share_pct</field><field name="value">20.0</field></record>
+</data></odoo>

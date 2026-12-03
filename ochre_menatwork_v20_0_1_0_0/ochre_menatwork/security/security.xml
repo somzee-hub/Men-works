@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_mw" model="ir.module.category">
+        <field name="name">MEP Projects</field>
+        <field name="sequence">5</field>
+    </record>
+
+    <!-- one privilege per department so each shows as its own choice on the user form -->
+    <record id="privilege_sales" model="res.groups.privilege">
+        <field name="name">MEP Sales and Estimation</field>
+        <field name="sequence">1</field>
+        <field name="category_id" ref="module_category_mw"/>
+    </record>
+    <record id="privilege_design" model="res.groups.privilege">
+        <field name="name">MEP Design and Drawings</field>
+        <field name="sequence">2</field>
+        <field name="category_id" ref="module_category_mw"/>
+    </record>
+    <record id="privilege_projects" model="res.groups.privilege">
+        <field name="name">MEP Projects and Site</field>
+        <field name="sequence">3</field>
+        <field name="category_id" ref="module_category_mw"/>
+    </record>
+    <record id="privilege_purchase" model="res.groups.privilege">
+        <field name="name">MEP Purchase and Stores</field>
+        <field name="sequence">4</field>
+        <field name="category_id" ref="module_category_mw"/>
+    </record>
+    <record id="privilege_accounts" model="res.groups.privilege">
+        <field name="name">MEP Billing and Accounts</field>
+        <field name="sequence">5</field>
+        <field name="category_id" ref="module_category_mw"/>
+    </record>
+    <record id="privilege_service" model="res.groups.privilege">
+        <field name="name">MEP Service and AMC</field>
+        <field name="sequence">6</field>
+        <field name="category_id" ref="module_category_mw"/>
+    </record>
+    <record id="privilege_support" model="res.groups.privilege">
+        <field name="name">MEP Support (view only)</field>
+        <field name="sequence">7</field>
+        <field name="category_id" ref="module_category_mw"/>
+    </record>
+    <record id="privilege_director" model="res.groups.privilege">
+        <field name="name">MEP Director</field>
+        <field name="sequence">8</field>
+        <field name="category_id" ref="module_category_mw"/>
+    </record>
+
+    <record id="group_sales_user" model="res.groups">
+        <field name="name">Sales Executive</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_sales"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('sales_team.group_sale_salesman'))]"/>
+    </record>
+    <record id="group_sales_head" model="res.groups">
+        <field name="name">Sales Head</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_sales"/>
+        <field name="implied_ids" eval="[(4, ref('group_sales_user')), (4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+    </record>
+
+    <record id="group_design_user" model="res.groups">
+        <field name="name">Draughtsman / Design Engineer</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_design"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_design_head" model="res.groups">
+        <field name="name">Design Head</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_design"/>
+        <field name="implied_ids" eval="[(4, ref('group_design_user'))]"/>
+    </record>
+
+    <record id="group_projects_user" model="res.groups">
+        <field name="name">Site Engineer (own projects)</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_projects"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('project.group_project_user')), (4, ref('hr_timesheet.group_hr_timesheet_user')), (4, ref('stock.group_stock_user'))]"/>
+    </record>
+    <record id="group_projects_head" model="res.groups">
+        <field name="name">Projects Head</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_projects"/>
+        <field name="implied_ids" eval="[(4, ref('group_projects_user')), (4, ref('project.group_project_manager'))]"/>
+    </record>
+
+    <record id="group_purchase_user" model="res.groups">
+        <field name="name">Purchase Executive</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_purchase"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('purchase.group_purchase_user')), (4, ref('stock.group_stock_user'))]"/>
+    </record>
+    <record id="group_purchase_head" model="res.groups">
+        <field name="name">Purchase Head</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_purchase"/>
+        <field name="implied_ids" eval="[(4, ref('group_purchase_user')), (4, ref('purchase.group_purchase_manager'))]"/>
+    </record>
+
+    <record id="group_accounts_user" model="res.groups">
+        <field name="name">Billing Engineer / Accounts Executive</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_accounts"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('account.group_account_invoice'))]"/>
+    </record>
+    <record id="group_accounts_head" model="res.groups">
+        <field name="name">Accounts Head</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_accounts"/>
+        <field name="implied_ids" eval="[(4, ref('group_accounts_user')), (4, ref('account.group_account_manager'))]"/>
+    </record>
+
+    <record id="group_service_user" model="res.groups">
+        <field name="name">Service Engineer</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_service"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('sales_team.group_sale_salesman'))]"/>
+    </record>
+    <record id="group_service_head" model="res.groups">
+        <field name="name">Service Head</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_service"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_user'))]"/>
+    </record>
+
+    <record id="group_support" model="res.groups">
+        <field name="name">Support, view only</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_support"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Read access to every MEP record. Cannot create, change or delete anything. For IT, auditors and Ochre support.</field>
+    </record>
+
+    <record id="group_director" model="res.groups">
+        <field name="name">Director</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_director"/>
+        <field name="implied_ids" eval="[
+            (4, ref('group_sales_head')), (4, ref('group_design_head')), (4, ref('group_projects_head')),
+            (4, ref('group_purchase_head')), (4, ref('group_accounts_head')), (4, ref('group_service_head')),
+            (4, ref('sales_team.group_sale_manager')), (4, ref('purchase.group_purchase_manager')),
+            (4, ref('stock.group_stock_manager')), (4, ref('account.group_account_manager')),
+            (4, ref('project.group_project_manager')), (4, ref('hr.group_hr_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>
